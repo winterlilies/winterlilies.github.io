@@ -38,6 +38,7 @@
 </head>
 
 <body data-page="home">
+<canvas class="cloud-bg" id="cloud" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 
 <div class="shell">
@@ -113,14 +114,19 @@
   <main class="content" id="main">
 
     <header class="topbar">
-      <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
-      </button>
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a class="crumb-root" href="#home"><span class="crumb-name">tracy</span><span class="crumb-handle">@hypercatacresis</span></a>
-        <span class="crumb-sep" aria-hidden="true" hidden>/</span>
-        <span class="crumb-here" hidden></span>
-      </nav>
+      <div class="topbar-start">
+        <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+        </button>
+        <!-- the byline: on the cover only (a project page has the way back instead, centered) -->
+        <div class="crumbs">
+          <a class="crumb-root" href="#home"><span class="crumb-name">tracy</span><span class="crumb-handle">@hypercatacresis</span></a>
+        </div>
+      </div>
+      <a class="topbar-back" href="#home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg>
+        <span>back to home</span>
+      </a>
       <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
         <span class="knob" aria-hidden="true">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.4v2.5M12 20.1v2.5M3.8 3.8l1.8 1.8M18.4 18.4l1.8 1.8M1.4 12h2.5M20.1 12h2.5M3.8 20.2l1.8-1.8M18.4 5.6l1.8-1.8"/></svg>
@@ -273,7 +279,7 @@
       </div>-->
 
       <nav class="pager" aria-label="Project navigation">
-        <a class="pager-home" href="#home">&larr; all projects</a>
+        <a class="pager-home" href="#home">&larr; back to home</a>
         <a class="pager-next" href="#proof">
           <span class="pager-label">next project</span>
           <span class="pager-title">proof trainer</span>
@@ -343,7 +349,7 @@
       </div>-->
 
       <nav class="pager" aria-label="Project navigation">
-        <a class="pager-home" href="#home">&larr; all projects</a>
+        <a class="pager-home" href="#home">&larr; back to home</a>
         <a class="pager-next" href="#ftvt">
           <span class="pager-label">next project</span>
           <span class="pager-title">ftvt</span>
@@ -560,7 +566,7 @@ function cplxDiv(z1, z2) {
       -->
 
       <nav class="pager" aria-label="Project navigation">
-        <a class="pager-home" href="#home">&larr; all projects</a>
+        <a class="pager-home" href="#home">&larr; back to home</a>
         <a class="pager-next" href="#rjx">
           <span class="pager-label">next project</span>
           <span class="pager-title">rjx</span>
@@ -642,7 +648,7 @@ static void hmap_destroy(hmap_tx *h) {
       </figure>
 
       <nav class="pager" aria-label="Project navigation">
-        <a class="pager-home" href="#home">&larr; all projects</a>
+        <a class="pager-home" href="#home">&larr; back to home</a>
       </nav>
     </article>
 
@@ -650,11 +656,16 @@ static void hmap_destroy(hmap_tx *h) {
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged screenshot">
-  <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
-  <img alt="" />
-  <p class="lightbox-cap"></p>
+  <div class="lightbox-panel">
+    <button class="lightbox-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>
+    </button>
+    <div class="lightbox-media"><img alt="" /></div>
+    <p class="lightbox-cap"></p>
+  </div>
 </div>
 
+<script src="cloud.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

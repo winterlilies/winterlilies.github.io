@@ -29,9 +29,16 @@
     try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* private mode */ }
     syncToggles();
   }
+  /* while the knob slides, the toggle shows the accent (.is-switching, see the CSS), until the slide ends */
   toggles.forEach(function (b) {
+    var knob = b.querySelector('.knob'), timer = 0;
+    function done() { clearTimeout(timer); b.classList.remove('is-switching'); }
+    if (knob) knob.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') done(); });
     b.addEventListener('click', function () {
       setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+      b.classList.add('is-switching');
+      clearTimeout(timer);
+      timer = setTimeout(done, 400);   /* (in case no transitionend comes: e.g. reduced motion) */
     });
   });
   function onSystemThemeChange() { if (!root.getAttribute('data-theme')) syncToggles(); }
@@ -88,33 +95,23 @@
 
   body.setAttribute('data-drawer', 'closed');
 
-  /* ---------------- breadcrumb ---------------- */
-  /* The tail is read off the cover's own project titles, so it always says
-     whatever those cards say — no second list of names to keep in sync. */
+  /* ---------------- header bar ---------------- */
+  /* The cover shows the byline (the current page); a project page shows "back to home", centered, instead.
+     Which one shows is up to the CSS (body[data-page]); this just keeps aria-current right. */
   var crumbRoot = document.querySelector('.crumb-root');
-  var crumbSep = document.querySelector('.crumb-sep');
-  var crumbHere = document.querySelector('.crumb-here');
-  var TITLES = {};
-  Array.prototype.forEach.call(document.querySelectorAll('.preview-title a[href^="#"]'), function (a) {
-    TITLES[a.getAttribute('href').slice(1)] = (a.textContent || '').trim();
-  });
 
   function setCrumb(target) {
     if (!crumbRoot) return;
-    var here = (target === DEFAULT_ARTICLE) ? '' : (TITLES[target] || '');
-    if (crumbHere) {
-      crumbHere.textContent = here;
-      crumbHere.hidden = !here;
-      if (here) crumbHere.setAttribute('aria-current', 'page');
-      else crumbHere.removeAttribute('aria-current');
-    }
-    if (crumbSep) crumbSep.hidden = !here;
-    if (here) crumbRoot.removeAttribute('aria-current');
-    else crumbRoot.setAttribute('aria-current', 'page');
+    if (target === DEFAULT_ARTICLE) crumbRoot.setAttribute('aria-current', 'page');
+    else crumbRoot.removeAttribute('aria-current');
   }
 
   /* ---------------- router ---------------- */
-  function resetScroll() { window.scrollTo(0, 0); }
+  /* (the letter cloud is told, so a jump back to the top doesn't sweep the background) */
+  function resetScroll() {
+    window.scrollTo(0, 0);
+    if (window.LetterCloud) window.LetterCloud.syncScroll();
+  }
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (document.readyState !== 'complete') {
@@ -165,13 +162,17 @@
   });
 
   /* ---------------- lightbox ---------------- */
+  /* A modal panel over a dimmed page (like the drawer): the shot with its caption underneath. While it's open the
+     page behind doesn't scroll. */
   var lb = document.getElementById('lightbox');
   var lbImg = lb.querySelector('img');
   var lbCap = lb.querySelector('.lightbox-cap');
   var lbClose = lb.querySelector('.lightbox-close');
   var lastFocus = null;
+  var clearTimer = 0;
 
   function openLightbox(img) {
+    clearTimeout(clearTimer);
     lastFocus = document.activeElement;
     lbImg.setAttribute('src', img.currentSrc || img.src);
     lbImg.setAttribute('alt', img.getAttribute('alt') || '');
@@ -179,12 +180,15 @@
     var cap = fig ? fig.querySelector('figcaption') : null;
     lbCap.textContent = cap ? cap.textContent : (img.getAttribute('alt') || '');
     lb.classList.add('is-open');
+    body.classList.add('lightbox-open');
     lbClose.focus();
   }
   function closeLightbox() {
     if (!lb.classList.contains('is-open')) return;
     lb.classList.remove('is-open');
-    lbImg.removeAttribute('src');
+    body.classList.remove('lightbox-open');
+    /* the image goes once the panel has faded out, so it doesn't vanish mid-fade */
+    clearTimer = setTimeout(function () { lbImg.removeAttribute('src'); }, 250);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 

@@ -44,7 +44,7 @@
   --fg: #654735;
   --fg-dim: #7c6f64;
   --muted: #a89984;
-  --accent: #6c782e;
+  --accent: #946112;   /* warm gold, deep enough for links on cream (4.8:1) */
   --danger: #c14a4a;
   --pending: #bdae93;
 
@@ -59,7 +59,30 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
   /* tinted with the palette brown — a neutral black shadow disappears on cream */
   --shadow-img: 0 2px 6px rgb(101 71 53 / 0.20), 0 14px 32px rgb(101 71 53 / 0.26);
+  /* the same, cast sideways (the drawer, at the left edge) */
+  --shadow-side: 2px 0 6px rgb(101 71 53 / 0.20), 14px 0 32px rgb(101 71 53 / 0.26);
+  /* a softer one for the header bar, which spans the whole window */
+  --shadow-bar: 0 1px 3px rgb(101 71 53 / 0.10), 0 8px 20px rgb(101 71 53 / 0.12);
   --speed: 140ms;
+
+  /* frosted glass over the letter cloud (as in web-experiments/letter-cloud.html's page demo): a frost layer (blur,
+     faded by --frost-op) under a tint. The card is tinted 40%; the bar and drawer more, so screenshots scrolling under
+     them don't muddy their text (in dark mode the drawer stays at 60%: see the dark blocks). cloud.js?debug can tune
+     all of these. */
+  --frost: blur(12px);
+  --frost-op: 1;
+  --tint-card: 40%;
+  --tint-bar: 85%;
+  --tint-drawer: 85%;
+  --tint-drawer-dark: 60%;
+  --glass: color-mix(in srgb, var(--bg-0) var(--tint-card), transparent);
+  --glass-bar: color-mix(in srgb, var(--bg-0) var(--tint-bar), transparent);
+  --glass-drawer: color-mix(in srgb, var(--bg-1) var(--tint-drawer), transparent);
+  /* the thin edge of the card, the header bar and the drawer: stronger in light mode (see the dark blocks) */
+  --glass-line: color-mix(in srgb, var(--fg) 22%, transparent);
+  /* the header bar's handle: the darker brown in light mode, where the lighter one sank into the bar over dark
+     screenshots; dark mode keeps the muted tone */
+  --handle: var(--fg-dim);
 }
 
 /* dark when the OS asks for it and the user hasn't forced light */
@@ -73,11 +96,16 @@
     --fg: #ddc7a1;
     --fg-dim: #a89984;
     --muted: #928374;
-    --accent: #89b482;
+    --accent: #d8a657;   /* Gruvbox Material's gold */
     --danger: #ea6962;
     --pending: #7c6f64;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.35);
     --shadow-img: 0 2px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.6);
+    --shadow-side: 2px 0 6px rgb(0 0 0 / 0.45), 12px 0 32px rgb(0 0 0 / 0.6);
+    --shadow-bar: 0 1px 3px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.3);
+    --glass-line: color-mix(in srgb, var(--fg) 10%, transparent);
+    --handle: var(--muted);
+    --glass-drawer: color-mix(in srgb, var(--bg-1) var(--tint-drawer-dark), transparent);   /* (the drawer stays lighter-tinted in dark mode) */
   }
 }
 /* explicit dark always wins */
@@ -90,11 +118,16 @@
   --fg: #ddc7a1;
   --fg-dim: #a89984;
   --muted: #928374;
-  --accent: #89b482;
+  --accent: #d8a657;
   --danger: #ea6962;
   --pending: #7c6f64;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.35);
   --shadow-img: 0 2px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.6);
+  --shadow-side: 2px 0 6px rgb(0 0 0 / 0.45), 12px 0 32px rgb(0 0 0 / 0.6);
+  --shadow-bar: 0 1px 3px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.3);
+  --glass-line: color-mix(in srgb, var(--fg) 10%, transparent);
+  --handle: var(--muted);
+  --glass-drawer: color-mix(in srgb, var(--bg-1) var(--tint-drawer-dark), transparent);
 }
 
 /* dark theme keeps the plain border — the ring reads as too heavy there */
@@ -131,6 +164,17 @@ a:hover { text-decoration-thickness: 2px; }
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+
+/* the letter cloud (cloud.js): fixed behind everything; the page's glass panels sit over it */
+.cloud-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
 .skip {
@@ -173,9 +217,11 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 2rem 0 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg-1);
-  border-right: 1px solid var(--bg-3);
-  box-shadow: 0 0 2rem rgb(0 0 0 / 0.28);
+  background: var(--glass-drawer);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  border-right: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-side);
   transform: translateX(-100%);
   visibility: hidden;
   /* zero-length visibility step, delayed only on the way out, so the panel is
@@ -194,7 +240,8 @@ body[data-drawer="open"] .sidebar {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgb(0 0 0 / 0.45);
+  /* lighter than a plain drawer's would be, so the cloud still shows through the frosted drawer */
+  background: rgb(0 0 0 / 0.3);
   opacity: 0;
   visibility: hidden;
   transition: opacity 220ms ease, visibility 0s linear 220ms;
@@ -278,9 +325,17 @@ body[data-drawer="open"] { overflow: hidden; }
   border-radius: 999px;
   background: var(--bg-2);
   cursor: pointer;
-  /* sidebar hover feedback is instant — no transition */
+  transition: border-color 60ms ease;
 }
-.theme-toggle:hover { border-color: var(--accent); }
+/* Gold (the accent) only while it has your attention: hovered with a mouse (touch screens keep :hover after a tap,
+   hence the hover media query), or for a moment after a click while the mode switches (.is-switching, set by
+   script.js: on touch screens too). Otherwise it's in the page's own browns. */
+@media (hover: hover) {
+  .theme-toggle:hover { border-color: var(--accent); }
+  .theme-toggle:hover .knob { background: var(--accent); }
+}
+.theme-toggle.is-switching { border-color: var(--accent); }
+.theme-toggle.is-switching .knob { background: var(--accent); }
 
 .theme-toggle .knob {
   position: absolute;
@@ -291,13 +346,14 @@ body[data-drawer="open"] { overflow: hidden; }
   width: var(--knob);
   height: var(--knob);
   border-radius: 50%;
-  /* accent fill so the knob reads as the active element */
-  background: var(--accent);
+  /* the page's brown at rest (see .is-switching and :hover for the accent) */
+  background: var(--fg-dim);
   color: var(--bg-0);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
   transform: translateY(-50%);
-  /* the slide IS the state change, so it keeps its animation */
-  transition: transform 170ms ease;
+  /* the slide IS the state change, so it keeps its animation; the color changes almost at once, so the accent lasts
+     exactly as long as the slide */
+  transition: transform 170ms ease, background-color 60ms ease;
 }
 .theme-toggle .knob svg {
   width: 0.78rem;
@@ -403,33 +459,28 @@ body[data-drawer="open"] { overflow: hidden; }
 .nav-item-ext .nav-desc { grid-column: 2; grid-row: 2; }
 .nav-item-ext:hover .nav-icon { color: inherit; }
 
-/* ---------- header bar (sticky; capped to the content column) ---------- */
+/* ---------- header bar (sticky; full width, its contents lined up with the content card) ---------- */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 35;
-  display: flex;
+  /* three columns: [hamburger (+ byline on the cover)] [the way back, on project pages] [theme toggle]; the outer two
+     are equal, so the middle one is centered on the window */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.85rem;
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0.7rem 2.5rem;
-  background: color-mix(in srgb, var(--bg-0) 88%, transparent);
-  backdrop-filter: blur(10px);
+  column-gap: 0.85rem;
+  /* the bar spans the window; its padding puts the contents exactly over the card below, whose width is the content
+     measure, or the window less a 1rem margin either side (see .article) */
+  padding: 0.7rem max(1rem, calc((100% - var(--measure)) / 2));
+  border-bottom: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-bar);
+  --glass-tint: var(--glass-bar);   /* (the glass layers: see "glass" below) */
 }
-
-/* the rule is inset by the bar's own padding so it lines up with the text
-   column rather than the full padded box; below the content measure the bar
-   runs edge to edge and so does the rule (see the 44rem block at the end) */
-.topbar::after {
-  content: "";
-  position: absolute;
-  left: 2.5rem;
-  right: 2.5rem;
-  bottom: 0;
-  height: 1px;
-  background: var(--bg-3);
-}
+/* the cover has no way back, so the byline gets all the room left of the toggle */
+body[data-page="home"] .topbar { grid-template-columns: minmax(0, 1fr) auto; }
+.topbar-start { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+.topbar .theme-toggle { justify-self: end; }
 
 .hamburger {
   flex: none;
@@ -437,27 +488,27 @@ body[data-drawer="open"] { overflow: hidden; }
   place-items: center;
   width: 2.1rem;
   height: 2.1rem;
-  margin-left: -0.45rem;
+  /* (no negative margin: the outline square's left edge, not the icon's, lines up with the card) */
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;   /* (an outline on hover / while the drawer is open, below) */
+  border-radius: 0.45rem;
   background: transparent;
   color: var(--fg-dim);
   cursor: pointer;
 }
 .hamburger:hover { color: var(--accent); }
+@media (hover: hover) {
+  .hamburger:hover { border-color: var(--accent); }
+}
+.hamburger[aria-expanded="true"] { border-color: var(--accent); color: var(--fg); }
 .hamburger svg { width: 1.3rem; height: 1.3rem; display: block; }
 
-/* Breadcrumb: says where you are and doubles as the way back to the cover,
-   so no separate "back to overview" control is needed. The tail is filled in
-   by the router; the markup ships with it hidden, which is also the no-JS
-   state and the correct state on the cover itself. */
+/* the byline, on the cover only */
 .crumbs {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
   font-family: var(--font-display);
   font-size: 1.02rem;
   letter-spacing: -0.01em;
@@ -465,66 +516,87 @@ body[data-drawer="open"] { overflow: hidden; }
 }
 .crumbs [hidden] { display: none; }
 
-/* the root is the site's byline: name, then handle, on every page */
+/* the byline: on the cover, which it names, so it doesn't advertise itself as somewhere to go */
 .crumb-root {
   flex: none;
   display: inline-flex;
   align-items: baseline;
   gap: 0.6rem;
-  font-weight: 500;
-  color: var(--fg-dim);
+  font-weight: 600;
+  color: var(--fg);
   text-decoration: none;
+  cursor: default;
 }
-.crumb-root:hover { color: var(--accent); }
+body:not([data-page="home"]) .crumbs { display: none; }
 
 .crumb-name { letter-spacing: -0.015em; }
 
-/* the handle stays quiet even while the root link is hovered */
-.crumb-handle,
-.crumb-root:hover .crumb-handle {
+.crumb-handle {
   font-family: var(--font-body);
   font-size: 0.88rem;
   font-weight: 400;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--handle);
 }
 
-/* on a phone the bar can't fit name, handle and a project title, so the
-   handle steps aside whenever there is a tail to show */
-@media (max-width: 619px) {
-  body:not([data-page="home"]) .crumb-handle { display: none; }
-}
-
-.crumb-sep {
-  flex: none;
-  color: var(--muted);
-  font-weight: 300;
-}
-
-/* the tail is the part that gives when the bar runs out of room */
-.crumb-here {
+/* back to the cover: project pages only, centered in the bar, with the hamburger's rounded outline on hover */
+.topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.1rem;
+  padding: 0 0.75rem 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--fg-dim);
+  text-decoration: none;
+  white-space: nowrap;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
-  color: var(--fg);
+}
+body[data-page="home"] .topbar-back { display: none; }
+.topbar-back svg { width: 1.1rem; height: 1.1rem; display: block; flex: none; }
+.topbar-back:hover { color: var(--accent); }
+@media (hover: hover) {
+  .topbar-back:hover { border-color: var(--accent); }
 }
 
-/* on the cover the root *is* the current page, so it stops advertising
-   itself as somewhere else to go */
-body[data-page="home"] .crumb-root {
-  font-weight: 600;
-  color: var(--fg);
-  cursor: default;
+/* ---------- glass ---------- */
+/* The card, the header bar and the lightbox: the frost (blurring what's behind) and the tint over it are two layers
+   behind the content, so the frost can be faded on its own (--frost-op). (The drawer scrolls its own content, which
+   would carry layers like these away with it, so it keeps its frost and tint on itself.) */
+.article::before, .topbar::before, .lightbox-panel::before,
+.article::after, .topbar::after, .lightbox-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
 }
-body[data-page="home"] .crumb-root:hover { color: var(--fg); }
+.article::before, .topbar::before, .lightbox-panel::before {
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  opacity: var(--frost-op);
+}
+.article::after, .topbar::after, .lightbox-panel::after { background: var(--glass-tint); }
 
 /* ---------- content ---------- */
 .article {
   display: none;
+  width: calc(100% - 2rem);   /* (at least a 1rem margin either side, where the cloud shows) */
   max-width: var(--measure);
-  margin: 0 auto;
-  padding: 4rem 2.5rem 7rem;
+  margin: 1.75rem auto 3rem;
+  padding: 2.75rem 2rem 4rem;
+  /* a frosted glass card over the letter cloud (the layers: see "glass" below) */
+  position: relative;
+  --glass-tint: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-img);   /* (the screenshots' shadow) */
   /* The article ids double as route names, so on a cold load the browser tries
      to scroll the named article to the top of the viewport — which lands it
      under the sticky bar — before the router has had a chance to reset. A
@@ -539,7 +611,9 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
 }
 
 /* ---------- article typography ---------- */
-.article-head { margin-bottom: 2.5rem; }
+/* each page's header ends with a rule */
+.article-head { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--bg-3); }
+.article-head > :last-child { margin-bottom: 0; }
 
 .eyebrow {
   font-family: var(--font-display);
@@ -646,7 +720,7 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
 /* the overview is an index, not an essay — it gets a tighter vertical rhythm
    so the four cards tend to land above the fold without anything being pinned
    to the viewport height */
-#home { padding-top: 2.75rem; padding-bottom: 3rem; }
+#home { padding-top: 2.75rem; padding-bottom: 1.25rem; }
 #home h2 { margin-top: 2rem; }
 #home .colophon { margin-top: 2.25rem; }
 
@@ -677,7 +751,7 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
   transition: border-color var(--speed);
 }
 /* The hover border sits against the screenshot. In dark theme the accent is a
-   light mint and reads fine on its own; in light theme it is a dark olive against
+   light gold and reads fine on its own; in light theme it is a deep ochre against
    a dark thumbnail, so it needs a ring drawn on the page background instead.
    Outline rather than a thicker border, so hovering never shifts layout. */
 .preview-shot:hover {
@@ -821,13 +895,13 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
 }
 
 /* ---------- the cover ---------- */
-#home { padding-top: 3rem; }
+#home { padding-top: 2.25rem; }
 
 #home h1 {
   font-size: clamp(2.1rem, 1.35rem + 2.6vw, 3.1rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;   /* (the header's own padding and rule space it) */
 }
 
 /* opening statement, at the article's own width */
@@ -839,9 +913,9 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
 
 /* the h1's own margin and the grid's top margin collapse into this one,
    so this is the whole gap between the heading and the first card */
-#home .article-head { margin-bottom: 2.75rem; }
+#home .article-head { margin-bottom: 2rem; }
 @media (max-width: 619px) {
-  #home .article-head { margin-bottom: 2.25rem; }
+  #home .article-head { margin-bottom: 1.5rem; }
 }
 
 /* ---------- contact links, cover only ---------- */
@@ -850,9 +924,9 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
    icons, centred under the grid; the names live in aria-label/title. */
 /* the icons' own 0.75rem tap padding and the last card's 0.4rem li margin
    already add space, so this margin stays small */
-#home .cover-links { margin-top: 2rem; }
+#home .cover-links { margin-top: 1rem; }
 @media (max-width: 619px) {
-  #home .cover-links { margin-top: 1.25rem; }
+  #home .cover-links { margin-top: 0.75rem; }
 }
 
 #home .contact-row {
@@ -867,6 +941,7 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
 
 /* padding keeps a comfortable ~2.75rem tap target around a small glyph */
 #home .contact-card {
+  position: relative;
   display: block;
   padding: 0.75rem;
   border-radius: var(--radius);
@@ -876,6 +951,19 @@ body[data-page="home"] .crumb-root:hover { color: var(--fg); }
 }
 #home .contact-card:hover,
 #home .contact-card:focus-visible { color: var(--accent); }
+/* a rounded outline on hover, like the hamburger's: the same 2.1rem square around the same 1.3rem icon, drawn inside
+   the larger tap target (2.8rem) rather than around it */
+#home .contact-card::before {
+  content: "";
+  position: absolute;
+  inset: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  #home .contact-card:hover::before { border-color: var(--accent); }
+}
 
 .contact-icon { width: 1.3rem; height: 1.3rem; display: block; }
 
@@ -1055,56 +1143,99 @@ mjx-container[display="true"] { margin: 0 !important; }
 /* ============================================================
    Lightbox
    ============================================================ */
+/* A modal panel over the page, dimmed as for the drawer: frosted like the drawer, with the screenshots' shadow. The
+   caption sits under the shot in the panel's own flow, so it can never overlap it, whatever the shot's shape. */
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 90;
-  display: none;
+  display: grid;
+  /* one cell, the size of the window less the padding (not of the shot: on narrow screens it's shown full size) */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: 1.5rem;
-  background: color-mix(in srgb, var(--bg-0) 88%, #000);
-  backdrop-filter: blur(4px);
+  padding: 1.75rem;
+  background: rgb(0 0 0 / 0.3);   /* (the drawer's scrim) */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
 }
-.lightbox.is-open { display: grid; }
-.lightbox img {
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease, visibility 0s linear 0s;
+}
+body.lightbox-open { overflow: hidden; }
+
+.lightbox-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: min(100%, 72rem);
+  max-height: 100%;
+  padding: 2.9rem 1.25rem 1.1rem;   /* (the top leaves room for the close button) */
+  --glass-tint: var(--glass-drawer);   /* (the glass layers: see "glass" below) */
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-img);
+  transform: scale(0.97);
+  transition: transform 200ms ease;
+}
+.lightbox.is-open .lightbox-panel { transform: none; }
+
+.lightbox-media {
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+.lightbox-media img {
+  display: block;
   max-width: 100%;
-  max-height: calc(100vh - 6rem);
-  max-height: calc(100dvh - 6rem);
+  /* inside the window: at most 85% of its height, and less on short windows, leaving room for the caption */
+  max-height: min(85vh, calc(100vh - 10rem));
+  max-height: min(85dvh, calc(100dvh - 10rem));
+  width: auto;
+  height: auto;
+  object-fit: contain;   /* (never distorted, if a width and the height limit both apply) */
   border-radius: var(--radius);
   border: 1px solid var(--bg-3);
-  box-shadow: var(--shadow);
 }
-.lightbox-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--bg-3);
-  border-radius: var(--radius-sm);
-  background: var(--bg-1);
-  color: var(--fg);
-  font-size: 1.1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.lightbox-close:hover { color: var(--accent); border-color: var(--accent); }
+
 .lightbox-cap {
-  position: absolute;
-  left: 50%;
-  bottom: 1.25rem;
-  transform: translateX(-50%);
-  max-width: min(90%, 44rem);
+  margin: 0;
+  /* (contain: the caption never widens the panel; it wraps to the shot's width) */
+  contain: inline-size;
   text-align: center;
   font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--fg-dim);
+}
+
+/* close: like the drawer's and the hamburger, with the same rounded outline on hover */
+.lightbox-close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--fg-dim);
+  cursor: pointer;
+}
+.lightbox-close svg { width: 1.15rem; height: 1.15rem; display: block; }
+.lightbox-close:hover { color: var(--accent); }
+@media (hover: hover) {
+  .lightbox-close:hover { border-color: var(--accent); }
 }
 
 /* ---------- narrow screens ---------- */
 @media (max-width: 900px) {
-  .article { padding: 2rem 1.25rem 5rem; }
+  .article { padding: 1.75rem 1.25rem 3rem; }
   .article h2 { margin-top: 2.5rem; }
 
   .spec dt { flex: 0 0 100%; }
@@ -1112,37 +1243,42 @@ mjx-container[display="true"] { margin: 0 !important; }
 
   .code { font-size: 0.8rem; padding: 0.85rem 0.95rem; }
 
-  /* lightbox: show the shot at full size and let the reader pan around it */
-  .lightbox { overflow: auto; place-items: start center; padding: 3.5rem 0 3rem; }
-  .lightbox img { max-width: none; max-height: none; border-radius: 0; }
-  .lightbox-close { position: fixed; }
-  .lightbox-cap { position: fixed; }
+  /* lightbox: the panel fills the screen less a margin, and the shot fits its width (shown whole) */
+  .lightbox { padding: 1rem; }
+  .lightbox-panel { width: 100%; padding: 2.9rem 0.75rem 0.9rem; }
+  .lightbox-media { align-items: flex-start; }   /* (the shot keeps its proportions rather than stretching to the box) */
+  .lightbox-media img { width: 100%; }
 
-  .topbar { padding: 0.65rem 1.25rem; }
-  .topbar::after { left: 1.25rem; right: 1.25rem; }
-  #home { padding-top: 1.75rem; }
+  .topbar { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  #home { padding-top: 1.5rem; }
   .pager { margin-top: 3rem; }
   .pager-title { font-size: 1.15rem; }
 }
 
 @media (max-width: 480px) {
   body { font-size: 0.97rem; }
-  .article { padding: 1.5rem 1rem 4rem; }
+  .article { padding: 1.25rem 1rem 2.5rem; }
   .nav-list { padding: 0 1rem; }
   .brand { padding: 0 1rem 1.75rem; }
   .nav-label { padding: 0 1rem; }
-
-  .topbar { padding: 0.65rem 1rem; }
-  .topbar::after { left: 1rem; right: 1rem; }
 }
 
-/* Below the content measure the header bar itself runs edge to edge, so its
-   rule does too; above it, the rule stays inset to the text column. */
-@media (max-width: 44rem) {
-  .topbar::after { left: 0; right: 0; }
-}
 
 /* wider screens: a slightly longer line; figures stay at the content width */
 @media (min-width: 1500px) {
   :root { --measure: 48rem; }
+}
+
+/* phones: a tighter margin above and below, and smaller corners, as in the letter-cloud demo */
+@media (max-width: 47.99rem) {
+  .article { margin: 1rem auto 2rem; border-radius: 12px; }
+}
+
+/* without backdrop-filter the glass can't blur, so it's tinted more heavily to keep the text readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: color-mix(in srgb, var(--bg-0) 85%, transparent);
+    --glass-bar: color-mix(in srgb, var(--bg-0) 92%, transparent);
+    --glass-drawer: color-mix(in srgb, var(--bg-1) 95%, transparent);
+  }
 }
