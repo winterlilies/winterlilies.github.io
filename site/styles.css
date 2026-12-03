@@ -72,8 +72,9 @@
   --frost: blur(12px);
   --frost-op: 1;
   --tint-card: 40%;
-  --tint-bar: 85%;
+  --tint-bar: 60%;
   --tint-drawer: 85%;
+  --tint-bar-dark: 85%;
   --tint-drawer-dark: 60%;
   --glass: color-mix(in srgb, var(--bg-0) var(--tint-card), transparent);
   --glass-bar: color-mix(in srgb, var(--bg-0) var(--tint-bar), transparent);
@@ -105,6 +106,7 @@
     --shadow-bar: 0 1px 3px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.3);
     --glass-line: color-mix(in srgb, var(--fg) 10%, transparent);
     --handle: var(--muted);
+    --glass-bar: color-mix(in srgb, var(--bg-0) var(--tint-bar-dark), transparent);
     --glass-drawer: color-mix(in srgb, var(--bg-1) var(--tint-drawer-dark), transparent);   /* (the drawer stays lighter-tinted in dark mode) */
   }
 }
@@ -127,6 +129,7 @@
   --shadow-bar: 0 1px 3px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.3);
   --glass-line: color-mix(in srgb, var(--fg) 10%, transparent);
   --handle: var(--muted);
+  --glass-bar: color-mix(in srgb, var(--bg-0) var(--tint-bar-dark), transparent);
   --glass-drawer: color-mix(in srgb, var(--bg-1) var(--tint-drawer-dark), transparent);
 }
 

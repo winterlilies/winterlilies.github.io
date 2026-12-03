@@ -845,7 +845,7 @@ addEventListener('wheel', e => {
 
 // ---------- glass (debug) ----------
 // The frosted panels' look, from the settings: frost (blur), frost opacity, and the card's tint; the header bar and
-// the drawer keep their extra opacity over the card's (+45 points; the drawer +20 in dark mode). Only with ?debug:
+// the drawer keep their extra opacity over the card's (bar +20, drawer +45; in dark mode bar +45, drawer +20). Only with ?debug:
 // otherwise the stylesheet's own values (the same, at the defaults) apply untouched.
 function applyGlass() {
   if (!DEBUG) return;
@@ -853,8 +853,9 @@ function applyGlass() {
   root.style.setProperty('--frost', S.frost > 0 ? `blur(${S.frost}px)` : 'none');
   root.style.setProperty('--frost-op', S.frostOp);
   root.style.setProperty('--tint-card', pct(t));
-  root.style.setProperty('--tint-bar', pct(t + 45));
+  root.style.setProperty('--tint-bar', pct(t + 20));
   root.style.setProperty('--tint-drawer', pct(t + 45));
+  root.style.setProperty('--tint-bar-dark', pct(t + 45));
   root.style.setProperty('--tint-drawer-dark', pct(t + 20));
 }
 
