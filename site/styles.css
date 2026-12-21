@@ -823,8 +823,9 @@ body[data-page="home"] .topbar-back { display: none; }
     padding: 1rem 1.5rem;
     border-radius: calc(var(--radius) - 1px);
     background: rgb(20 14 9 / 0.72);
-    /* fixed light ink: the tint is dark in both themes */
-    color: #f2e6cf;
+    /* fixed ink, the dark theme's gold accent: the tint is dark in both themes, where the light theme's
+       darker gold would be too faint */
+    color: #d8a657;
     font-family: var(--font-display);
     font-size: 1.02rem;
     line-height: 1.45;
