@@ -1779,7 +1779,7 @@
           </ul>
 
           <p class="context-copy after-list">
-            We propose a head-to-head match format where models write their own theorems in Lean 4, then try to solve each other's problems until one of them fails. The format addresses all of these concerns:
+            We propose a head-to-head match format where models write their own theorems in Lean 4, then try to solve each other's problems until one of them fails. This addresses all of these concerns:
           </p>
           <ul class="context-list arrow-list" data-bullet="arrow">
             <li><strong>Self-sustaining by design</strong> &mdash; models write problems as part of the format itself</li>
@@ -1789,7 +1789,7 @@
           </ul>
 
           <p class="context-copy after-list">
-            Moreover, the format rewards not just raw solving capability, but the ability to come up with novel problems rather than regurgitate textbook exercises &mdash; a key part of research mathematics.
+            Moreover, the format rewards not just raw solving capability, but the ability to come up with novel problems rather than merely regurgitate textbook exercises &mdash; a key part of research mathematics.
           </p>
         </div>
       </div>
@@ -1823,7 +1823,7 @@
               </svg>
             </span>
             <span class="step-name">Blind solve</span>
-            <p class="step-desc">A clean instance of each model proves its own theorem, serving as a gate against exploits.</p>
+            <p class="step-desc">A clean instance of each model proves its own theorem, gating against exploits.</p>
           </li>
           <li class="step-row">
             <span class="step-icon" aria-hidden="true">
@@ -1836,18 +1836,22 @@
               </svg>
             </span>
             <span class="step-name">Adversarial solve</span>
-            <p class="step-desc">The models switch places and try to prove each other's theorem within a limited turn count.</p>
+            <p class="step-desc">Each model tries to prove the other's theorem within a limited turn count.</p>
           </li>
           <li class="step-row">
             <span class="step-icon" aria-hidden="true">
-              <!-- Brutalist sharp Halmos Q.E.D. square + miter check -->
+              <!-- Brutalist sharp flanged gavel + sound block -->
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="6">
-                <rect x="3" y="3" width="18" height="18" />
-                <polyline points="7.5,12.5 10.7,15.7 16.8,8.5" />
+                <line x1="4.0" y1="8.4" x2="10.2" y2="14.6" />
+                <line x1="9.8" y1="2.6" x2="16.0" y2="8.8" />
+                <line x1="5.2" y1="9.6" x2="11.0" y2="3.8" />
+                <line x1="9.0" y1="13.4" x2="14.8" y2="7.6" />
+                <line x1="11.9" y1="10.5" x2="21.2" y2="19.8" />
+                <line x1="2.2" y1="20.5" x2="12.6" y2="20.5" />
               </svg>
             </span>
-            <span class="step-name">Round verdict</span>
-            <p class="step-desc">If one model fails to construct a compiler-verified proof, it loses the match instantly.</p>
+            <span class="step-name">Verdict</span>
+            <p class="step-desc">If one model fails to construct a compiler-verified proof, it loses the match.</p>
           </li>
           <li class="step-row">
             <span class="step-icon" aria-hidden="true">
@@ -1858,7 +1862,7 @@
               </svg>
             </span>
             <span class="step-name">Escalation</span>
-            <p class="step-desc">If both models survive, the match escalates with the turn limit decreased by one.</p>
+            <p class="step-desc">If both models survive, the match escalates and the turn limit drops by one.</p>
           </li>
           <li class="step-row">
             <span class="step-icon" aria-hidden="true">
@@ -1871,7 +1875,7 @@
               </svg>
             </span>
             <span class="step-name">Repeat</span>
-            <p class="step-desc">The match continues until one model scores a knockout or the match hits the round limit.</p>
+            <p class="step-desc">The match continues until one model scores a knockout or it hits the round limit.</p>
           </li>
         </ol>
       </div>
