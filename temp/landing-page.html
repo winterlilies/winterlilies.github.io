@@ -3106,18 +3106,18 @@
 
         const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         svg.addEventListener("mouseenter", () => {
-          if (!reducedMotion) play(60, false);
+          if (!reducedMotion) play(100, false);
         });
-        svg.addEventListener("click", () => play(60, true));
+        svg.addEventListener("click", () => play(100, true));
         svg.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            play(60, true);
+            play(100, true);
           }
         });
 
         if (!reducedMotion) {
-          play(200, false);
+          play(260, false);
         }
 
         return {
@@ -3128,7 +3128,7 @@
             const n = parseFloat(s);
             if (Number.isFinite(n) && n > 0) animSpeed = n;
           },
-          replay: () => play(60, true),
+          replay: () => play(100, true),
         };
       })();
 
