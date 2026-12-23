@@ -2887,15 +2887,13 @@
         const lerp = (a, b, t) => a + (b - a) * t;
         const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
         const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+        const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
         const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
-        const SOFT_DENOM = 1 - Math.pow(2, -7.5);
-        const easeSoftSettle = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : (1 - Math.pow(2, -7.5 * t)) / SOFT_DENOM);
 
         const S0 = 30 / 34;
         let animMode = "b";
         let animSpeed = 1.0;
         let rafId = null;
-        let running = false;
 
         function setHalvesUniform(p) {
           if (p >= 1) {
@@ -2929,7 +2927,7 @@
           const headStart = 150;
           const headDur = 140;
           const cleaveStart = 70;
-          const cleaveDur = 470 + 260; // soft settle enabled
+          const cleaveDur = 550; // quartic soft settle (~720ms hover / ~880ms load)
 
           elShaft.setAttribute("opacity", "0");
           elShaftFinal.setAttribute("opacity", "0");
@@ -2955,7 +2953,7 @@
           elMaskSeam.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
 
           const tCleave = clamp01((animMs - cleaveStart) / cleaveDur);
-          const eCleave = easeSoftSettle(tCleave);
+          const eCleave = easeOutQuart(tCleave);
           setHalvesUniform(eCleave);
 
           const seamW = tDraw > 0 ? 4.4 + 4.4 * eCleave : 0;
@@ -2990,7 +2988,7 @@
           const s3Dur = 115;
           const headStart = s3Start + 90;
           const headDur = 115;
-          const s3CleaveDur = 355 + 260; // soft settle enabled
+          const s3CleaveDur = 450; // quartic soft settle
           const endAnimMs = s3Start + s3CleaveDur;
 
           elShaftB.setAttribute("opacity", "0");
@@ -3019,7 +3017,7 @@
 
           const tS1 = easeOutCubic(clamp01((animMs - 35) / 95));
           const tS2 = easeOutCubic(clamp01((animMs - s2Start) / s2Dur));
-          const tS3 = easeSoftSettle(clamp01((animMs - s3Start) / s3CleaveDur));
+          const tS3 = easeOutQuart(clamp01((animMs - s3Start) / s3CleaveDur));
 
           const spread = clamp01(0.30 * tS1 + 0.40 * tS2 + 0.30 * tS3);
           const shear = clamp01(0.45 * tS1 + 0.55 * tS3);
@@ -3085,17 +3083,14 @@
           return animMode === "b" ? renderB(ms, holdMs) : renderC(ms, holdMs);
         }
 
-        function play(holdMs, force) {
-          if (running && !force) return;
+        function play(holdMs) {
           if (rafId) cancelAnimationFrame(rafId);
-          running = true;
           let start = null;
           render(0, holdMs);
           function tick(now) {
             if (start === null) start = now;
             const done = render(now - start, holdMs);
             if (done) {
-              running = false;
               rafId = null;
             } else {
               rafId = requestAnimationFrame(tick);
@@ -3106,18 +3101,18 @@
 
         const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         svg.addEventListener("mouseenter", () => {
-          if (!reducedMotion) play(100, false);
+          if (!reducedMotion) play(100);
         });
-        svg.addEventListener("click", () => play(100, true));
+        svg.addEventListener("click", () => play(100));
         svg.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            play(100, true);
+            play(100);
           }
         });
 
         if (!reducedMotion) {
-          play(260, false);
+          play(260);
         }
 
         return {
@@ -3128,7 +3123,7 @@
             const n = parseFloat(s);
             if (Number.isFinite(n) && n > 0) animSpeed = n;
           },
-          replay: () => play(100, true),
+          replay: () => play(100),
         };
       })();
 
