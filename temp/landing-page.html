@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Counterproof Arena</title>
-  <meta name="description" content="An adversarial Lean 4 theorem-proving benchmark for a new era." />
+  <meta name="description" content="An adversarial theorem-proving benchmark for a new era." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <!-- Social link previews (prepend your live https:// origin to og:image / twitter:image once deployed) -->
-  <meta property="og:url" content="https://winterlilies.github.io/temp/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Counterproof Arena" />
   <meta property="og:title" content="Counterproof Arena" />
@@ -2008,14 +2007,14 @@
       <div class="dbg-field">
         <div class="dbg-row"><span>Logo animation</span></div>
         <select id="dbg-logo-anim">
-          <option value="c">Option C &mdash; Full-path trace (1.5&times;)</option>
           <option value="b">Option B &mdash; Single-stroke zip (1.0&times;)</option>
+          <option value="c">Option C &mdash; Full-path trace (1.5&times;)</option>
         </select>
       </div>
 
       <div class="dbg-field">
-        <div class="dbg-row"><span>Logo animation speed</span><strong id="val-logo-speed">1.50&times;</strong></div>
-        <input id="dbg-logo-speed" type="range" min="0.25" max="2" step="0.05" value="1.5" />
+        <div class="dbg-row"><span>Logo animation speed</span><strong id="val-logo-speed">1.00&times;</strong></div>
+        <input id="dbg-logo-speed" type="range" min="0.25" max="2" step="0.05" value="1" />
       </div>
 
       <div class="dbg-field">
@@ -2860,7 +2859,7 @@
         requestAnimationFrame(tick);
       })();
 
-      // HERO LOGO CLEAVE ANIMATION (default: Option C @ 1.5x + soft settle; swappable to Option B @ 1.0x + soft settle in ?debug)
+      // HERO LOGO CLEAVE ANIMATION (default: Option B @ 1.0x + soft settle; swappable to Option C @ 1.5x + soft settle in ?debug)
       const heroLogoAnim = (function () {
         const svg = document.getElementById("hero-logo-svg");
         const elLeft = document.getElementById("hero-left");
@@ -2893,8 +2892,8 @@
         const easeSoftSettle = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : (1 - Math.pow(2, -7.5 * t)) / SOFT_DENOM);
 
         const S0 = 30 / 34;
-        let animMode = "c";
-        let animSpeed = 1.5;
+        let animMode = "b";
+        let animSpeed = 1.0;
         let rafId = null;
         let running = false;
 
@@ -3149,8 +3148,8 @@
         "font-body": '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
         "bullet": "arrow",
         "bullet-size": "16",
-        "logo-anim": "c",
-        "logo-speed": "1.5",
+        "logo-anim": "b",
+        "logo-speed": "1",
         "w-hero": "750",
         "w-sec": "650",
         "w-copy": "450",
